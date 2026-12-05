@@ -1,17 +1,21 @@
-# ios/ の PR チェック。実行コマンドは CLAUDE.md の「iOS」検証方法と一致させる。
+# ios/ のマージ前チェック。実行コマンドは CLAUDE.md の「iOS」検証方法と一致させる。
 # IgenTests と IgenUITests の両方を回す (public リポジトリで macOS Runner が無料のため、実行時間より検出範囲を優先する)。
 # AppStoreScreenshot*PageSnapshotUITest だけは除外する。これらは検証ではなく scripts/generate_screenshots が
 # ストア用スクリーンショットを撮るための生成ツールで、CI で回しても成果物が捨てられるだけのため。
+# この job は macOS の runner を 5 分以上使うため PR の push では動かさない。
+# 次の行の印がある workflow は、auto-merge-pr.sh がマージの前に PR の head で起動して成功を確かめる
+# dispatch-before-merge: paths=^(ios/|\.github/workflows/ios-test\.yml$)
 name: iOS Tests
 
 on:
-  pull_request:
-    paths:
-      - 'ios/**'
-      - '.github/workflows/ios-test.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
