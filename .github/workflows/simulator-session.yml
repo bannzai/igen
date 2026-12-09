@@ -49,6 +49,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # main の simulator-build-cache.yml が保存した中間成果物を使い、変わったファイルだけをビルドする
+      - name: ビルドキャッシュを復元する
+        uses: bannzai/simtunnel/actions/build-cache-restore@e2bcf5492bde278d0def4c5fe317802b74e7ba1d # main 2026-12-09
+        with:
+          path: tmp/DerivedData
+          key-prefix: igen-dd-${{ inputs.configuration }}
+
       # GoogleService-Info.plist を git 管理から外した場合の復元経路。Secrets 未登録なら commit 済みのファイルをそのまま使う。
       # 登録する時は `base64 -i ios/Igen/GoogleService-Info.plist | gh secret set GOOGLE_SERVICE_INFO_PLIST_BASE64 -R bannzai/igen`
       - name: GoogleService-Info.plist を Secrets から復元する（登録時のみ）
