@@ -1,0 +1,66 @@
+# simulator-session.yml の build job が復元する、ビルドの中間成果物のキャッシュを作る。
+# ブランチの run は同じブランチとデフォルトブランチのキャッシュしか読めないため、main への push で保存する。
+# 参照: https://github.com/bannzai/simtunnel の PROJECT.md「アプリのビルドキャッシュ」
+name: simulator-build-cache
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - "Makefile"
+      - ".github/workflows/simulator-build-cache.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: simulator-build-cache
+  cancel-in-progress: true
+
+jobs:
+  build-cache:
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # key-prefix の configuration は、simulator-session.yml の configuration 入力の既定に合わせる
+      - name: ビルドキャッシュを復元する
+        id: restore
+        uses: bannzai/simtunnel/actions/build-cache-restore@e2bcf5492bde278d0def4c5fe317802b74e7ba1d # main 2026-12-09
+        with:
+          path: tmp/DerivedData
+          key-prefix: igen-dd-Release
+
+      # ビルドの入力をセッションのビルドと揃えるため、simulator-session.yml の build job と同じ 2 つのファイルを用意する
+      - name: GoogleService-Info.plist を Secrets から復元する（登録時のみ）
+        env:
+          PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          if [ -n "$PLIST_BASE64" ]; then
+            printf '%s' "$PLIST_BASE64" | base64 -d > ios/Igen/GoogleService-Info.plist
+          fi
+          [ -f ios/Igen/GoogleService-Info.plist ] || {
+            echo "ios/Igen/GoogleService-Info.plist が無い。commit するか Secrets GOOGLE_SERVICE_INFO_PLIST_BASE64 を登録する" >&2
+            exit 1
+          }
+
+      - name: Config.local.xcconfig を Secrets から生成する
+        env:
+          REVENUECAT_PUBLIC_API_KEY: ${{ secrets.REVENUECAT_PUBLIC_API_KEY_IOS }}
+        run: |
+          printf 'REVENUECAT_PUBLIC_API_KEY = %s\n' "$REVENUECAT_PUBLIC_API_KEY" > ios/Config.local.xcconfig
+
+      - name: Simulator 用にビルドする
+        run: make build-ios CONFIGURATION=Release
+
+      - name: ビルドキャッシュを保存する
+        uses: bannzai/simtunnel/actions/build-cache-save@e2bcf5492bde278d0def4c5fe317802b74e7ba1d # main 2026-12-09
+        with:
+          path: tmp/DerivedData
+          key: ${{ steps.restore.outputs.key }}
+          cache-hit: ${{ steps.restore.outputs.cache-hit }}
