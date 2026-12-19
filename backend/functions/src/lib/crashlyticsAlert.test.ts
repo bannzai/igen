@@ -12,11 +12,13 @@ const issue = {
   appVersion: "1.0.0 (1)",
 };
 
-describe("formatCrashlyticsAlertText", () => {
-  it("投稿先は igen の通知チャンネル", () => {
+describe("CRASHLYTICS_SLACK_CHANNEL", () => {
+  it("Firebase が起動する関数のため、プロジェクトを問わず本番の通知チャンネル", () => {
     expect(CRASHLYTICS_SLACK_CHANNEL).toBe("#igen-notification");
   });
+});
 
+describe("formatCrashlyticsAlertText", () => {
   it("新規 fatal issue は見出し・issue の概要・コンソール URL・分析コマンドを 1 通にまとめる", () => {
     expect(
       formatCrashlyticsAlertText({

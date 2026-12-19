@@ -22,8 +22,9 @@ import type {
 } from "firebase-functions/v2/alerts/crashlytics";
 
 /**
- * 投稿先の Slack チャンネル。
- * slack-notification-setup skill の規約 (サービス名-notification) で作った通知チャンネルに揃える
+ * 投稿先の Slack チャンネル。slack-notification-setup skill の規約で作った「サービス名-notification」。
+ * Firebase が起動する関数はテスト用の引数を渡せないため、実行中のプロジェクトを問わず本番のチャンネルに送る
+ * (規約: bannzai/castle の home/.claude/documents/rules/slack-test-notification-channel.md)
  */
 export const CRASHLYTICS_SLACK_CHANNEL = "#igen-notification";
 

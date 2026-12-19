@@ -20,6 +20,8 @@
 
 ## ビルド・テスト・UI検証・検証方法
 
+ビルド・テスト・Simulator をどのマシンで動かすかは、このリポジトリでは決めず、ユーザー設定 (`~/.claude/CLAUDE.md` と、verify skill `~/.claude/skills/verify/SKILL.md` の「実行場所の判定」、ios-simulator skill `~/.claude/skills/ios-simulator/SKILL.md` の Phase 1) に従う。下は、このリポジトリに固有の入口だけを書く。
+
 ### iOS
 
 コンパイルチェック:
@@ -56,15 +58,13 @@ LLM 呼び出しは依存注入でモックする。ローカル開発は Fireba
 
 ### 実装したUIの検証
 
-シミュレータでの動作確認は、ローカル Mac ではなく GitHub Actions 上の iOS Simulator（simtunnel。caller workflow は `.github/workflows/simulator-session.yml`）で行う。ローカルのシミュレータは開発機のリソースを圧迫するため、ローカル `sim-boot`（`/sim-manager`）を使うのは次の場合だけにする:
+simtunnel（GitHub Actions の macOS runner 上のリモート iOS Simulator。caller workflow は `.github/workflows/simulator-session.yml`）は、push したブランチを runner でビルドするため、public なこのリポジトリへ push できない秘匿情報を含む変更は確かめられない。Maestro E2E・XCUITest も runner 上では実行できない。
 
-- 変更に秘匿情報が含まれていて、public なこのリポジトリへ push できない
-- simtunnel が使えない（Maestro E2E・XCUITest など runner 上で実行できない用途、tailnet 未接続、macOS Runner の並列上限など。判断基準は `~/.claude/skills/ios-simulator/SKILL.md` の Phase 1）
-
-手順（このリポジトリの作業ディレクトリで実行する。session 名は小文字英数字とハイフンのみで、worktree ごとに一意にする。例: `igen-41`）:
+simtunnel を使う時の手順（このリポジトリの作業ディレクトリで実行する。session 名は小文字英数字とハイフンのみで、worktree ごとに一意にする。例: `igen-41`）:
 
 1. 変更をコミットしてブランチを push する（通常は PR も作成する）。動作確認のために commit / PR を作ってよい
-2. `~/ghq/github.com/bannzai/simtunnel/local/simtunnel up <session> --ref <ブランチ名> --wait` でセッションを起動する。build job がそのブランチを Release でビルドして runner の Simulator に install する（Release は本番 igen-prod に向くため、相談の送信は実 LLM 費用が発生する。Debug は Firebase Emulator に向くため runner 上では通信できない）
+2. `SIMTUNNEL_WAIT_MINUTES=50 ~/ghq/github.com/bannzai/simtunnel/local/simtunnel up <session> --ref <ブランチ名> --wait` でセッションを起動する。build job がそのブランチを Release でビルドして runner の Simulator に install する（Release は本番 igen-prod に向くため、相談の送信は実 LLM 費用が発生する。Debug は Firebase Emulator に向くため runner 上では通信できない）
+   - `SIMTUNNEL_WAIT_MINUTES` は、simtunnel の既定（ビルド済みアプリ向けの 20 分）に `.github/workflows/simulator-session.yml` の build job の `timeout-minutes` を足した値にする。既定のままでは build job のぶん待ち切れず exit 1 になる
 3. `~/ghq/github.com/bannzai/simtunnel/local/simtunnel mcp-config <session> <worktree の絶対パス> --name mobile` で `.mcp.json` を書き、`/verify-ui-mobile-mcp` で確認する
 4. App Check の検証を通したい場合（enforce 時や `app check verified` ログの確認）: runner のシミュレータは Debug provider になり、登録済みデバッグトークンが必要。セッション確立後にアプリを terminate し、WDA の `POST /session/{sid}/wda/apps/launch` の `environment` に `FIRAAppCheckDebugToken=<トークン>` を載せて relaunch してから確認する（トークンは `~/.config/igen/appcheck-debug-token-simtunnel.secret`。argv・ログ・リポジトリに値を書かない）。monitor モードならトークン無しでもリクエストは処理される（検証失敗として `app check verification failed` がログに残るだけで、検証を通過するわけではない）
 5. 確認が終わったら `~/ghq/github.com/bannzai/simtunnel/local/simtunnel down <session>` で runner を解放する（放置しても `duration_minutes` で自動終了する）
@@ -80,7 +80,7 @@ LLM 呼び出しは依存注入でモックする。ローカル開発は Fireba
 実装後は手動テスト前に必ず、以下のテストを実行する。該当するものがなければテストを新規作成する。作成・実行が難しい場合はユーザーに報告する。
 
 - **ユニットテスト**: 該当する既存テストの実行、または新規テストの作成・実行
-- **シミュレータでのUI確認**: UI変更がある場合、上記「実装したUIの検証」の手順で simtunnel のセッションを起動し、runner 上のシミュレータで実行中のアプリを目視確認する
+- **シミュレータでのUI確認**: UI変更がある場合、上記「ビルド・テスト・UI検証・検証方法」に従ってシミュレータを用意し、実行中のアプリを目視確認する
 
 ### PR作成時の動作確認の軌跡
 
