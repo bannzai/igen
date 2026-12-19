@@ -28,7 +28,9 @@ bash ~/.claude/skills/appstore-header-creative/scripts/check_header_asset.sh tmp
 bash ~/.claude/skills/appstore-header-creative/scripts/check_header_asset.sh tmp/<concept>-search.png --type search-results
 # 4. Asset Library へのアップロードと配置 (appstore-custom-product-page skill)
 ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_upload_image.sh tmp/<concept>-header.png --reference-name "<app>-<concept>-<yyyymm>-header"
-ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_set_placement.sh --target cpp --localization <LOCALIZATION_ID> --type header --image <IMAGE_ID>
+ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_upload_image.sh tmp/<concept>-search.png --reference-name "<app>-<concept>-<yyyymm>-search-results"
+ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_set_placement.sh --target cpp --localization <LOCALIZATION_ID> --type header --image <HEADER_IMAGE_ID>
+ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_set_placement.sh --target cpp --localization <LOCALIZATION_ID> --type search-results --image <SEARCH_IMAGE_ID>
 # 公開中のアプリのバージョンのローカライズに置く時は --target version (ID はそのローカライズの ID)
 ```
 
