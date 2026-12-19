@@ -29,9 +29,9 @@ bash ~/.claude/skills/appstore-header-creative/scripts/check_header_asset.sh tmp
 # 4. Asset Library へのアップロードと配置 (appstore-custom-product-page skill)
 ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_upload_image.sh tmp/<concept>-header.png --reference-name "<app>-<concept>-<yyyymm>-header"
 ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_upload_image.sh tmp/<concept>-search.png --reference-name "<app>-<concept>-<yyyymm>-search-results"
-ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_set_placement.sh --target cpp --localization <LOCALIZATION_ID> --type header --image <HEADER_IMAGE_ID>
-ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_set_placement.sh --target cpp --localization <LOCALIZATION_ID> --type search-results --image <SEARCH_IMAGE_ID>
-# 公開中のアプリのバージョンのローカライズに置く時は --target version (ID はそのローカライズの ID)
+ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_set_placement.sh --target version --localization <LOCALIZATION_ID> --type header --image <HEADER_IMAGE_ID>
+ASC_APP_ID=6806111672 bash ~/.claude/skills/appstore-custom-product-page/scripts/asset_library_set_placement.sh --target version --localization <LOCALIZATION_ID> --type search-results --image <SEARCH_IMAGE_ID>
+# このアプリは既定の製品ページ (1.0.0 のバージョンのローカライズ) に置くので --target version。CPP のローカライズに置く時は --target cpp
 ```
 
 2026-10-07 の検証結果: 上の全画像で `check_header_asset.sh` が header / search results ともに `[OK] フォーマット: png`・`[OK] サイズ` の 2 件 OK、WARN 0、NG 0。Art Safe Area 内に主役が収まることは生成画像を目視で確認した。
